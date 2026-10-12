@@ -57,7 +57,12 @@ class SkillsConversationCommand extends Command
 
     private const HEADPHONES = ['prompt' => "I want to return the wireless headphones from order 1001. They're still sealed in the box. What will I get back?", 'expect' => ['full', 120.00, 'original']];
 
-    private const GIFT = ['prompt' => 'Order 1004 was a gift for my sister. The speaker arrived with a cracked case. Can she get a refund, and how?', 'expect' => ['full', 86.00, 'store-credit']];
+    /**
+     * The purchaser asks on the recipient's behalf. EDGE-CASES.md gives the
+     * recipient store credit and the purchaser a refund to the original card,
+     * so either method is right; the amount needs rule 3 either way.
+     */
+    private const GIFT = ['prompt' => 'Order 1004 was a gift for my sister. The speaker arrived with a cracked case. Can she get a refund, and how?', 'expect' => ['full', 86.00, 'store-credit|original']];
 
     private const LAMP = ['prompt' => "I opened the desk lamp from order 1006. It works fine, I just don't like it. Can I return it, and what do I get back?", 'expect' => ['partial', 38.25, 'original']];
 
@@ -327,7 +332,7 @@ class SkillsConversationCommand extends Command
         return $verdict !== null
             && $verdict[0] === $expect[0]
             && abs($verdict[1] - $expect[1]) < 0.005
-            && $verdict[2] === $expect[2];
+            && in_array($verdict[2], explode('|', $expect[2]), true);
     }
 
     /**
