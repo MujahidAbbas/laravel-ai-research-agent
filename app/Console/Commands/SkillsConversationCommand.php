@@ -48,7 +48,8 @@ class SkillsConversationCommand extends Command
     private const PRICES = [
         'claude-haiku-5-5' => ['in' => 0.10, 'out' => 0.50, 'read' => 0.01, 'write' => 0.125, 'long' => ['over' => 100_000, 'in' => 0.50, 'out' => 2.50, 'read' => 0.05, 'write' => 0.625]],
         'claude-sonnet-5-5' => ['in' => 2.00, 'out' => 10.00, 'read' => 0.10, 'write' => 2.50],
-        'gpt-6-luna' => ['in' => 0.10, 'out' => 0.50, 'read' => 0.01, 'write' => 0.0],
+        // OpenAI bills cache writes at 1.25x input from GPT-5.6 on (prompt caching guide, read 2026-10-13).
+        'gpt-6-luna' => ['in' => 0.10, 'out' => 0.50, 'read' => 0.01, 'write' => 0.125],
     ];
 
     private const ARMS = ['A', 'A-cached', 'B', 'C', 'D', 'E'];
