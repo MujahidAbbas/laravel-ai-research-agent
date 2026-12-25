@@ -31,7 +31,8 @@ class RunDurableResearch implements ShouldQueue, ShouldBeUnique, Interruptible
     /** @var array<int, int> */
     public array $backoff = [5, 30];
 
-    public int $uniqueFor = 600;
+    /** Three attempts, each up to retry_after (300 s) apart, then the last one's timeout. */
+    public int $uniqueFor = 900;
 
     public function __construct(
         public readonly string $runKey,

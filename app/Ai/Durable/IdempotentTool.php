@@ -8,9 +8,11 @@ use App\Ai\QueueRunLog;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
+use Laravel\Ai\Contracts\Approvable;
 use Laravel\Ai\Contracts\Tool;
 use Laravel\Ai\Tools\Request;
 use Laravel\Ai\Tools\ToolNameResolver;
+use LogicException;
 use Stringable;
 use Throwable;
 
@@ -41,7 +43,14 @@ class IdempotentTool implements Tool
         private readonly string $runKey,
         private readonly ?array $keyArguments = null,
         private readonly bool $atMostOnce = false,
-    ) {}
+    ) {
+        // The SDK looks for Approvable on the object it is given, so a wrapped
+        // approvable tool would run without its approval. It doesn't need this
+        // ledger either: the SDK stores an approved tool's result itself.
+        if ($tool instanceof Approvable) {
+            throw new LogicException('Do not wrap an approvable tool: the wrapper would skip its approval.');
+        }
+    }
 
     public function name(): string
     {

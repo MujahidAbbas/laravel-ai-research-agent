@@ -4,10 +4,15 @@ namespace Tests\Feature;
 
 use App\Ai\Agents\DurableResearchAgent;
 use App\Ai\Durable\IdempotentTool;
+use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Laravel\Ai\Concerns\InteractsWithApprovals;
+use Laravel\Ai\Contracts\Approvable;
+use Laravel\Ai\Contracts\Tool;
 use Laravel\Ai\Tools\Request;
+use LogicException;
 use Tests\TestCase;
 
 class IdempotentToolTest extends TestCase
@@ -115,6 +120,33 @@ class IdempotentToolTest extends TestCase
 
         Http::assertNothingSent();
         $this->assertStringContainsString('may or may not have run', (string) $result);
+    }
+
+    public function test_an_approvable_tool_cannot_be_wrapped(): void
+    {
+        $refund = new class implements Approvable, Tool
+        {
+            use InteractsWithApprovals;
+
+            public function description(): string
+            {
+                return 'Refund an order.';
+            }
+
+            public function schema(JsonSchema $schema): array
+            {
+                return [];
+            }
+
+            public function handle(Request $request): string
+            {
+                return 'Refunded.';
+            }
+        };
+
+        $this->expectException(LogicException::class);
+
+        new IdempotentTool($refund, 'run', atMostOnce: true);
     }
 
     public function test_an_interrupted_scrape_runs_again(): void
