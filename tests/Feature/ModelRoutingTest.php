@@ -81,7 +81,7 @@ class ModelRoutingTest extends TestCase
 
         $response = $agent->prompt('...', provider: [
             'anthropic' => 'claude-sonnet-4-6',
-            'openai' => 'gpt-6.1-sol',
+            'openai' => 'gpt-6.2-sol',
         ]);
 
         $this->assertSame('claude-sonnet-4-6', $response->meta->model);
@@ -166,10 +166,10 @@ class ModelRoutingTest extends TestCase
     {
         RoutedResearchAgent::fake([...$this->threeToolCalls(), 'Three angles.']);
 
-        $response = (new RoutedResearchAgent)->prompt('Find an angle on model routing.', provider: ['openai' => 'gpt-6.1-sol']);
+        $response = (new RoutedResearchAgent)->prompt('Find an angle on model routing.', provider: ['openai' => 'gpt-6.2-sol']);
 
         $this->assertSame(
-            ['gpt-6.1-sol', 'gpt-6.1-sol', 'gpt-6.1-sol', 'gpt-6-luna'],
+            ['gpt-6.2-sol', 'gpt-6.2-sol', 'gpt-6.2-sol', 'gpt-6-luna'],
             $response->steps->map(fn (Step $step) => $step->meta->model)->all(),
         );
     }
@@ -256,7 +256,7 @@ class ModelRoutingTest extends TestCase
         $this->artisan('ai:route-matrix', ['agent' => [DurableResearchAgent::class, ResearchAgent::class]])
             ->expectsTable(['Agent', 'Provider / model', 'Decided by', 'Ignored'], [
                 ['DurableResearchAgent', 'needs constructor argument $runKey', '', ''],
-                ['ResearchAgent', 'openai / gpt-6.1-sol', 'provider default', ''],
+                ['ResearchAgent', 'openai / gpt-6.2-sol', 'provider default', ''],
             ])
             ->assertSuccessful();
     }
@@ -280,7 +280,7 @@ class ModelRoutingTest extends TestCase
         $response = (new ProviderSwappingAgent)->prompt('.');
 
         $this->assertSame('anthropic', $response->meta->provider);
-        $this->assertSame('gpt-6.1-sol', $response->meta->model);
+        $this->assertSame('gpt-6.2-sol', $response->meta->model);
     }
 }
 
@@ -351,7 +351,7 @@ class SwapToOpenAi
     public function handle(PendingStep $step, Closure $next)
     {
         return $next(new PendingStep(
-            $step->number, $step->isFinalStep, 'openai', 'gpt-6.1-sol', $step->instructions,
+            $step->number, $step->isFinalStep, 'openai', 'gpt-6.2-sol', $step->instructions,
             $step->messages, $step->tools, $step->schema, $step->options, $step->steps,
             $step->usage, $step->timeout, $step->invocationId,
         ));

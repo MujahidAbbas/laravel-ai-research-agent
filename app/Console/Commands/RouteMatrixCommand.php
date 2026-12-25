@@ -94,7 +94,7 @@ class RouteMatrixCommand extends Command
             $this->table(['Agent', 'Provider / model', 'Decided by', 'Ignored'], $rows);
             $this->comment('  A failover LIST discards your pinned model, including a call-time model: argument.');
             $this->comment('  Use a map to keep it:');
-            $this->comment("  prompt(provider: ['anthropic' => 'claude-sonnet-4-6', 'openai' => 'gpt-6.1-sol'])");
+            $this->comment("  prompt(provider: ['anthropic' => 'claude-sonnet-4-6', 'openai' => 'gpt-6.2-sol'])");
         }
 
         $this->newLine();

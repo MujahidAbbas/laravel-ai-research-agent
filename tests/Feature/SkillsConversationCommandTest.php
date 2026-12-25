@@ -38,7 +38,7 @@ class SkillsConversationCommandTest extends TestCase
         $run = json_decode(Storage::get($file), true);
         $ledger = json_decode(Storage::get('runs/skills-cost/ledger.json'), true);
 
-        $this->assertSame('v1.2.1', $run['laravel_ai']);
+        $this->assertSame(\Composer\InstalledVersions::getPrettyVersion('laravel/ai'), $run['laravel_ai']);
         $this->assertCount(10, $run['turns']);
         $this->assertSame(3891, $run['skill_bytes']);
 
