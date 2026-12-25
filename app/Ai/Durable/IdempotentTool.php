@@ -91,14 +91,14 @@ class IdempotentTool implements Tool
                 return $existing->result;
             }
 
-            // 'claimed' with no result: the previous attempt died between claim and
-            // store, so the outcome is unknown. For a paid side effect, a second
-            // charge is worse than a missing result: tell the model, the way the SDK
-            // replays an interrupted call, and do not run it.
-            if ($this->atMostOnce && $existing->status === 'claimed') {
-                QueueRunLog::note('ledger.unknown', ['tool' => $this->name(), 'args_sha' => substr($sha, 0, 8), 'claimed_by_pid' => $existing->pid]);
+            // No result: the previous attempt died inside the call ('claimed') or the
+            // call threw ('failed'). A timeout throws after the request went out, so
+            // neither proves it did not run. For a paid side effect, a second charge
+            // is worse than a missing result: tell the model and do not run it.
+            if ($this->atMostOnce) {
+                QueueRunLog::note('ledger.unknown', ['tool' => $this->name(), 'args_sha' => substr($sha, 0, 8), 'previous_status' => $existing->status, 'claimed_by_pid' => $existing->pid]);
 
-                return 'A previous attempt of this run started this call and was interrupted before a result was recorded, so it may or may not have run. Do not call it again.';
+                return 'A previous attempt of this run started this call and no result was recorded, so it may or may not have run. Do not call it again.';
             }
 
             // Anything else is safe to repeat: run it again and take over the row.

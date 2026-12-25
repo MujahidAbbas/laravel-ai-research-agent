@@ -103,6 +103,20 @@ class IdempotentToolTest extends TestCase
         $this->assertSame('claimed', DB::table('agent_tool_invocations')->where('tool', 'FirecrawlCrawl')->value('status'));
     }
 
+    /**
+     * A timeout throws after the request went out, so a crawl that threw may be running.
+     */
+    public function test_a_crawl_that_threw_is_not_started_again(): void
+    {
+        $this->claimedRow('FirecrawlCrawl', [], ['url' => 'https://example.com']);
+        DB::table('agent_tool_invocations')->update(['status' => 'failed']);
+
+        $result = $this->wrapped('FirecrawlCrawl')->handle(new Request(['url' => 'https://example.com']));
+
+        Http::assertNothingSent();
+        $this->assertStringContainsString('may or may not have run', (string) $result);
+    }
+
     public function test_an_interrupted_scrape_runs_again(): void
     {
         $this->claimedRow('FirecrawlScrape', ['url' => 'https://pub.towardsai.net/post'], ['formats' => 'markdown', 'url' => 'https://pub.towardsai.net/post']);
