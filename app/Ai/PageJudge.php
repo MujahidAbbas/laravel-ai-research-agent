@@ -21,6 +21,8 @@ class PageJudge
 
     public function __construct(
         public string $provider = 'openrouter',
+        // The version the default thresholds in JudgedSearch were tuned on. An alias would move them.
+        public string $model = 'typesafe/jev-1.13',
         public int $timeout = 10,
     ) {}
 
@@ -38,7 +40,7 @@ class PageJudge
         ])
             ->questions(self::questions())
             ->timeout($this->timeout)
-            ->classify($this->provider);
+            ->classify($this->provider, $this->model);
     }
 
     /**
